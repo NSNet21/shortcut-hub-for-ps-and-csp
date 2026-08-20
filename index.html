@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark light" />
+<title>Shortcut Hub — Photoshop + Clip Studio Paint</title>
+
+<!-- ============================================================
+     SECTION: STYLE (CSS)
+     ============================================================ -->
+<style>
+  :root {
+    --bg: #16121c;
+    --surface: #1c1726;
+    --surface-2: #241d31;
+    --text: #f0e9f5;
+    --muted: #b3a7c2;
+    --border: #332942;
+    --accent: #8b5cf6;
+    --accent-2: #f472b6;
+
+    --tier-beginner: #34d399;      --tier-beginner-bg: rgba(52,211,153,.16);
+    --tier-intermediate: #38bdf8;  --tier-intermediate-bg: rgba(56,189,248,.16);
+    --tier-pro: #f97316;           --tier-pro-bg: rgba(249,115,22,.16);
+    --tier-secret: #e879f9;        --tier-secret-bg: rgba(232,121,249,.16);
+    --tier-custom: #fb7185;        --tier-custom-bg: rgba(251,113,133,.18);
+  }
+  :root[data-theme="light"] {
+    --bg: #faf8fc;
+    --surface: #ffffff;
+    --surface-2: #f1ecf7;
+    --text: #23202a;
+    --muted: #6b6475;
+    --border: #e4dcee;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Leelawadee UI', Tahoma, 'Segoe UI', 'Noto Sans Thai', sans-serif;
+    line-height: 1.55;
+  }
+  h1,h2,h3,h4 { font-family: inherit; margin: 0; }
+  button, input { font-family: inherit; }
+
+  /* ---------- Navbar ---------- */
+  .navbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; gap: 16px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .navbar-title { font-weight: 700; font-size: 16px; white-space: nowrap; }
+  .navbar-subtitle { font-weight: 400; color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .search-pill {
+    flex: 1; max-width: 460px;
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    color: var(--muted); font-size: 14px;
+  }
+  .search-pill:hover { border-color: var(--accent); color: var(--text); }
+  .search-placeholder { flex: 1; text-align: left; }
+  .search-kbd { display: flex; gap: 2px; }
+  .theme-toggle {
+    margin-left: auto; background: none; border: 1px solid var(--border);
+    border-radius: 8px; width: 36px; height: 36px; cursor: pointer;
+    color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+
+  /* ---------- Icons (inline SVG, no external font/CDN) ---------- */
+  .icon { width: 16px; height: 16px; flex-shrink: 0; vertical-align: -3px; }
+  .icon-fill { fill: currentColor; }
+  .icon-sm { width: 12px; height: 12px; vertical-align: -2px; }
+  .navbar-title .icon { width: 19px; height: 19px; vertical-align: -4px; margin-right: 2px; }
+  .theme-toggle .icon { width: 17px; height: 17px; }
+  .search-pill .icon { width: 15px; height: 15px; }
+  .tree-icon .icon { width: 15px; height: 15px; }
+  .category-title .icon { width: 18px; height: 18px; margin-right: 4px; }
+  .badge .icon { width: 11px; height: 11px; vertical-align: -1px; margin-right: 1px; }
+
+  /* ---------- Filter bar ---------- */
+  .filter-bar {
+    position: sticky; top: 57px; z-index: 20;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 10px 20px; background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+  .app-tabs, .tier-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab, .chip {
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip.active.tier-beginner { background: var(--tier-beginner-bg); border-color: var(--tier-beginner); color: var(--tier-beginner); }
+  .chip.active.tier-intermediate { background: var(--tier-intermediate-bg); border-color: var(--tier-intermediate); color: var(--tier-intermediate); }
+  .chip.active.tier-pro { background: var(--tier-pro-bg); border-color: var(--tier-pro); color: var(--tier-pro); }
+  .chip.active.tier-secret { background: var(--tier-secret-bg); border-color: var(--tier-secret); color: var(--tier-secret); }
+  .custom-toggle-label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .reset-btn {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 999px; padding: 5px 12px; font-size: 13px; cursor: pointer;
+  }
+  .reset-btn:hover { border-color: var(--accent-2); color: var(--text); }
+  .result-count { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .sidebar-toggle-mobile { display: none; }
+
+  /* ---------- Layout ---------- */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 110px); }
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 14px 8px; overflow-y: auto;
+    max-height: calc(100vh - 110px); position: sticky; top: 110px;
+  }
+  .content { padding: 20px 28px 60px; max-width: 900px; }
+
+  /* ---------- Tree ---------- */
+  .tree-node {
+    display: flex; align-items: center; gap: 6px;
+    padding: 7px 8px; padding-left: calc(8px + var(--depth, 0) * 16px);
+    border-radius: 8px; cursor: pointer; font-size: 14px; user-select: none;
+  }
+  .tree-node:hover { background: var(--surface-2); }
+  .tree-node.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .tree-node.is-group { color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; font-weight: 700; margin-top: 10px; }
+  .tree-node.is-group:hover { background: transparent; color: var(--text); }
+  .tree-chevron, .tree-chevron-spacer { width: 16px; display: inline-block; text-align: center; background: none; border: none; color: inherit; cursor: pointer; font-size: 11px; }
+  .tree-label { flex: 1; }
+
+  /* ---------- Intro callout ---------- */
+  .intro-callout {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 20px; margin-bottom: 22px; font-size: 14px; color: var(--muted);
+  }
+  .intro-callout b { color: var(--text); }
+  .intro-callout .key { margin: 0 2px; }
+
+  /* ---------- Category / cards ---------- */
+  .category-section { margin-bottom: 30px; }
+  .category-title { font-size: 19px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+  .shortcut-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 4px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; margin-bottom: 10px;
+  }
+  .shortcut-card.tier-beginner { border-left-color: var(--tier-beginner); }
+  .shortcut-card.tier-intermediate { border-left-color: var(--tier-intermediate); }
+  .shortcut-card.tier-pro { border-left-color: var(--tier-pro); }
+  .shortcut-card.tier-secret { border-left-color: var(--tier-secret); }
+  .shortcut-card.custom-child { margin-left: 22px; margin-top: -4px; border-left-color: var(--tier-custom); background: var(--surface-2); }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .card-header h3, .card-header h4 { font-size: 15px; font-weight: 600; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+  .badge.app-badge { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+  .badge.tier-beginner { background: var(--tier-beginner-bg); color: var(--tier-beginner); }
+  .badge.tier-intermediate { background: var(--tier-intermediate-bg); color: var(--tier-intermediate); }
+  .badge.tier-pro { background: var(--tier-pro-bg); color: var(--tier-pro); }
+  .badge.tier-secret { background: var(--tier-secret-bg); color: var(--tier-secret); }
+  .badge.custom-badge { background: var(--tier-custom-bg); color: var(--tier-custom); font-weight: 600; }
+
+  .keys-block { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+  .keys-row { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .keys-os { color: var(--muted); width: 46px; flex-shrink: 0; font-size: 12px; }
+  .key {
+    display: inline-block; background: var(--surface-2); border: 1px solid var(--border);
+    border-bottom-width: 2px; border-radius: 6px; padding: 2px 8px;
+    font-family: 'Consolas', 'SF Mono', monospace; font-size: 12.5px;
+  }
+  .key-plus { color: var(--muted); font-size: 12px; }
+  .card-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+
+  .flash { animation: flash-pulse 1.5s ease; }
+  @keyframes flash-pulse {
+    0% { box-shadow: 0 0 0 3px var(--accent); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  /* ---------- Command Palette ---------- */
+  .palette-overlay {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,.6); backdrop-filter: blur(2px);
+    padding-top: 10vh; justify-content: center;
+  }
+  .palette-overlay.open { display: flex; }
+  .palette-box {
+    width: min(600px, 90vw); max-height: 70vh;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .palette-input {
+    border: none; border-bottom: 1px solid var(--border); background: transparent;
+    color: var(--text); font-size: 16px; padding: 16px 18px; outline: none;
+  }
+  .palette-results { overflow-y: auto; max-height: 50vh; }
+  .cp-result-item { display: flex; justify-content: space-between; gap: 10px; padding: 10px 18px; cursor: pointer; font-size: 13.5px; }
+  .cp-result-item.active, .cp-result-item:hover { background: var(--surface-2); }
+  .cp-result-key { color: var(--muted); font-family: 'Consolas','SF Mono',monospace; font-size: 12px; flex-shrink: 0; }
+  .cp-empty { padding: 20px 18px; color: var(--muted); text-align: center; font-size: 13px; }
+  .palette-hint { padding: 8px 18px; font-size: 11.5px; color: var(--muted); border-top: 1px solid var(--border); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed; top: 0; left: -280px; width: 260px; height: 100vh;
+      background: var(--bg); z-index: 40; transition: left .2s ease; max-height: none;
+      box-shadow: 4px 0 20px rgba(0,0,0,.3);
+    }
+    .sidebar.open { left: 0; }
+    .sidebar-toggle-mobile {
+      display: inline-block; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 6px 12px; margin: 10px 20px; cursor: pointer; font-size: 13px;
+    }
+    .navbar-subtitle { display: none; }
+    .result-count { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="navbar-title"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M7 12h10M6 16h12"></path></svg> Shortcut Hub<span class="navbar-subtitle">Photoshop + Clip Studio Paint</span></div>
+  <button class="search-pill" id="navbar-search-btn" type="button">
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    <span class="search-placeholder">ค้นหา shortcut...</span>
+    <span class="search-kbd"><span class="key">Ctrl</span><span class="key-plus">+</span><span class="key">K</span></span>
+  </button>
+  <button class="theme-toggle" id="theme-toggle-btn" type="button" aria-label="สลับธีมสี"></button>
+</div>
+
+<div class="filter-bar">
+  <div class="app-tabs" id="app-tabs">
+    <button data-app="all" class="tab active" type="button">ทั้งหมด</button>
+    <button data-app="ps" class="tab" type="button">Photoshop</button>
+    <button data-app="csp" class="tab" type="button">Clip Studio Paint</button>
+    <button data-app="both" class="tab" type="button">ทั้งคู่ (คีย์เดียวกัน)</button>
+  </div>
+  <div class="tier-chips" id="tier-chips">
+    <button data-tier="beginner" class="chip active tier-beginner" type="button">มือใหม่</button>
+    <button data-tier="intermediate" class="chip active tier-intermediate" type="button">ระดับกลาง</button>
+    <button data-tier="pro" class="chip active tier-pro" type="button">มืออาชีพ</button>
+    <button data-tier="secret" class="chip active tier-secret" type="button">ลับเฉพาะ</button>
+  </div>
+  <label class="custom-toggle-label">
+    <input type="checkbox" id="custom-toggle" /> ⭐ เฉพาะ Custom ของฉัน
+  </label>
+  <button class="reset-btn" id="reset-filters-btn" type="button">ล้างตัวกรอง</button>
+  <span class="result-count" id="result-count"></span>
+</div>
+
+<button class="sidebar-toggle-mobile" id="sidebar-toggle-btn" type="button">☰ หมวดหมู่</button>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="content">
+    <div class="intro-callout">
+      <b>ศูนย์รวม Shortcut สำหรับ Photoshop และ Clip Studio Paint</b><br/>
+      กด <span class="key">Ctrl</span>+<span class="key">K</span> (หรือ <span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">P</span>) เพื่อค้นหาคำสั่งแบบเร็ว, คลิกหมวดหมู่ฝั่งซ้ายเพื่อดูทีละกลุ่ม,
+      ใช้ตัวกรองด้านบนเพื่อเลือกเฉพาะแอป/ระดับที่ต้องการ — รายการที่มี badge <span class="badge custom-badge"><svg class="icon icon-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"></polygon></svg> Custom</span> คือคีย์ที่ตั้งเองแทน default ของโปรแกรม
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div class="palette-overlay" id="palette-overlay">
+  <div class="palette-box">
+    <input class="palette-input" id="palette-input" type="text" placeholder="พิมพ์ชื่อคำสั่งหรือคีย์ที่ต้องการหา..." autocomplete="off" />
+    <div class="palette-results" id="palette-results"></div>
+    <div class="palette-hint">↑↓ เลื่อน · Enter เลือก · Esc ปิด</div>
+  </div>
+</div>
+
+<!-- ============================================================
+     SECTION: DATA — เพิ่ม/แก้ shortcut ใหม่ตรงนี้เท่านั้น
+     ============================================================ -->
+<script>
+  const MENU_TREE = [
+    { key: 'group-menu', label: 'คำสั่งเมนู', icon: '', children: [
+        { key: 'file', label: 'File', icon: 'file' },
+        { key: 'edit', label: 'Edit', icon: 'scissors', children: [
+            { key: 'transform', label: 'Transform', icon: 'transform' }
+        ]},
+        { key: 'layer', label: 'Layer', icon: 'layers' },
+        { key: 'select', label: 'Select', icon: 'select' },
+        { key: 'view', label: 'View', icon: 'eye' },
+        { key: 'filter', label: 'Filter', icon: 'filter' },
+        { key: 'window', label: 'Window', icon: 'monitor' },
+    ]},
+    { key: 'group-tools', label: 'เครื่องมือ', icon: '', children: [
+        { key: 'brush', label: 'Brush & Drawing', icon: 'brush' },
+        { key: 'color', label: 'Color', icon: 'droplet' },
+        { key: 'liquify', label: 'Liquify', icon: 'liquify' },
+    ]},
+  ];
+
+  const TIERS = [
+    { key: 'beginner',     label: 'มือใหม่' },
+    { key: 'intermediate', label: 'ระดับกลาง' },
+    { key: 'pro',          label: 'มืออาชีพ' },
+    { key: 'secret',       label: 'ลับเฉพาะ' },
+  ];
+
+  const SHORTCUTS = [
+    // ---------- FILE ----------
+    { id:'file-new', app:'both', category:'file', action:'สร้างเอกสารใหม่ (New Document)', winKey:'Ctrl+N', macKey:'Cmd+N', tier:'beginner' },
+    { id:'file-open', app:'both', category:'file', action:'เปิดไฟล์ (Open)', winKey:'Ctrl+O', macKey:'Cmd+O', tier:'beginner' },
+    { id:'file-save', app:'both', category:'file', action:'บันทึกไฟล์ (Save)', winKey:'Ctrl+S', macKey:'Cmd+S', tier:'beginner' },
+    { id:'file-saveas', app:'both', category:'file', action:'บันทึกเป็นไฟล์ใหม่ (Save As)', winKey:'Ctrl+Shift+S', macKey:'Cmd+Shift+S', tier:'beginner' },
+    { id:'file-close', app:'both', category:'file', action:'ปิดเอกสาร (Close Document)', winKey:'Ctrl+W', macKey:'Cmd+W', tier:'beginner' },
+    { id:'file-export-legacy', app:'ps', category:'file', action:'Export > Save for Web (Legacy) — ตอนนี้ไม่มีคีย์ลัดแล้ว', winKey:'– (ถูกถอดออกแล้ว)', macKey:'–', tier:'intermediate', note:'อัปเดต 2026-08-19: เอาคีย์ Ctrl+Shift+Alt+S ไปให้ Save Selection แทนแล้ว (ดู select-saveselection) เพราะฟีเจอร์นี้เป็นของเก่าที่แทบไม่ได้ใช้ — Photoshop เวอร์ชันใหม่ก็ย้ายฟีเจอร์นี้ไปอยู่ใต้เมนู File > Export แล้วด้วย' },
+    { id:'file-quit-csp', app:'csp', category:'file', action:'ปิดโปรแกรม (Quit) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Shift+W', macKey:'—', tier:'intermediate', isCustom:true, note:'ย้ายมาจาก Ctrl+Q (default เดิม) เพื่อกันพลาดกด Ctrl+Q แล้วโปรแกรมปิดขณะวาด — Ctrl+Q เอาไปให้ Reset Rotation/Inversion แทน (ดู view-resetrotationinversion-csp)', tags:['quit','exit'] },
+
+    // ---------- EDIT ----------
+    { id:'edit-undo', app:'both', category:'edit', action:'ย้อนกลับ (Undo)', winKey:'Ctrl+Z', macKey:'Cmd+Z', tier:'beginner' },
+    { id:'edit-redo', app:'both', category:'edit', action:'ทำซ้ำ (Redo)', winKey:'Ctrl+Shift+Z', macKey:'Cmd+Shift+Z', tier:'beginner' },
+    { id:'edit-stepback', app:'ps', category:'edit', action:'สลับกลับไปสถานะก่อนหน้าล่าสุด (Toggle Last State)', winKey:'Ctrl+Alt+Z', macKey:'Cmd+Option+Z', tier:'intermediate', note:'อัปเดต: Photoshop เปลี่ยนโมเดล Undo แล้ว — Ctrl+Z ตอนนี้คือ Undo ทีละขั้นแบบเชิงเส้น (ไม่ toggle เหมือนสมัยก่อน), Ctrl+Shift+Z คือ Redo ทีละขั้น ส่วน Ctrl+Alt+Z นี้คือ "Toggle Last State" แบบเก่า สลับกลับไป-มาระหว่างสถานะปัจจุบันกับสถานะก่อนหน้าล่าสุดเพียงขั้นเดียว ไม่ใช่ "ย้อนหลายขั้น" ตามชื่อคำสั่งเดิม' },
+    { id:'edit-copy', app:'both', category:'edit', action:'คัดลอก (Copy)', winKey:'Ctrl+C', macKey:'Cmd+C', tier:'beginner', note:'มี F3 เป็นคีย์สำรองของ Copy ด้วยทั้งสองโปรแกรม (เช็คแล้วยืนยันว่า F3 ยังไม่โดนเอาออกจาก CSP)' },
+    { id:'edit-paste', app:'both', category:'edit', action:'วาง (Paste)', winKey:'Ctrl+V', macKey:'Cmd+V', tier:'beginner', note:'Photoshop มี F4 เป็นคีย์สำรองของ Paste ด้วย — ฝั่ง CSP เอา F4 ออกไปแล้ว (เหลือแค่ Ctrl+V) เพราะ F4 อยู่ติดกับ F5 (Flip Horizontal ที่ตั้งเอง — ดู view-flipcanvas) และใกล้โซน F2 (Rename Layer) กลัวเอื้อมมือกดโดนแล้ว paste โดยไม่ตั้งใจ' },
+    { id:'edit-pasteinto', app:'ps', category:'edit', action:'วางเข้าไปในขอบเขต Selection เท่านั้น (Paste Into)', winKey:'Ctrl+Shift+Alt+V', macKey:'Cmd+Shift+Option+V', tier:'intermediate', note:'อัปเดต: เครื่องนี้คีย์สลับกับ Paste in Place — default โรงงานคลาสสิกคือ Paste Into=Ctrl+Shift+V แต่ปัจจุบันคีย์นี้ถูกย้ายไปให้ Paste in Place แทน (เช็คจากไฟล์ export ล่าสุด)' },
+    { id:'edit-pasteinplace', app:'ps', category:'edit', action:'วางที่พิกัดเดิมเป๊ะ แม้ข้ามเอกสาร (Paste in Place)', winKey:'Ctrl+Shift+V', macKey:'Cmd+Shift+V', tier:'secret', note:'มีประโยชน์มากตอน copy element ข้ามไฟล์แล้วอยากให้อยู่ตำแหน่งเดิมเป๊ะ — อัปเดต: เครื่องนี้คีย์สลับกับ Paste Into (ดู edit-pasteinto)' },
+    { id:'edit-newlayerviacopy', app:'ps', category:'edit', action:'สร้างเลเยอร์ใหม่จาก Selection (New Layer via Copy)', winKey:'Ctrl+J', macKey:'Cmd+J', tier:'beginner' },
+    { id:'edit-newlayerviacut', app:'ps', category:'edit', action:'สร้างเลเยอร์ใหม่จาก Selection แบบตัด (New Layer via Cut)', winKey:'Ctrl+Shift+J', macKey:'Cmd+Shift+J', tier:'intermediate' },
+    { id:'edit-copyandpaste-csp', app:'csp', category:'edit', action:'คัดลอกแล้ววาง (Copy and Paste) — คีย์ที่ตั้งเอง', winKey:'Ctrl+J', macKey:'—', tier:'intermediate', isCustom:true, note:'เดิม CSP ไม่มี shortcut คำสั่งนี้ — ตั้งเองให้ตรงกับปุ่ม New Layer via Copy ของ Photoshop', tags:['copy and paste'] },
+    { id:'edit-cutandpaste-csp', app:'csp', category:'edit', action:'ตัดแล้ววาง (Cut and Paste) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Shift+J', macKey:'—', tier:'intermediate', isCustom:true, note:'เดิม CSP ไม่มี shortcut คำสั่งนี้ — ตั้งเองให้ตรงกับปุ่ม New Layer via Cut ของ Photoshop', tags:['cut and paste'] },
+    { id:'edit-fade', app:'ps', category:'edit', action:'ลดสัดส่วนผลของ Filter/Fill/Adjustment ล่าสุด (Fade)', winKey:'Ctrl+Shift+F', macKey:'Cmd+Shift+F', tier:'pro', note:'ต้องใช้ทันทีหลังทำ filter/fill โดยไม่มี action คั่นกลาง' },
+    { id:'edit-stampvisible', app:'ps', category:'edit', action:'รวมทุกเลเยอร์เป็นเลเยอร์ใหม่โดยไม่ Flatten ของเดิม (Stamp Visible)', winKey:'Ctrl+Shift+Alt+E', macKey:'Cmd+Shift+Option+E', tier:'secret', note:'เก็บ checkpoint ระหว่างวาดโดยไม่ทำลาย layer structure เดิม' },
+    { id:'edit-search-ps', app:'ps', category:'edit', action:'ค้นหาคำสั่ง/เมนู/ความช่วยเหลือแบบ Spotlight (Search)', winKey:'Ctrl+F', macKey:'Cmd+F', tier:'intermediate', note:'ฟีเจอร์ใหม่ที่แย่งคีย์ Ctrl+F ไปจาก "Repeat Filter" เดิม — เป็นสาเหตุที่คนใช้ Photoshop มานานมักงงว่าทำไม Ctrl+F ไม่ repeat filter ให้แล้ว (ดู filter-repeat)', tags:['search','repeat filter'] },
+
+    // ---------- TRANSFORM ----------
+    { id:'transform-free', app:'both', category:'transform', action:'แปลงรูปอิสระ (Free Transform)', winKey:'Ctrl+T', macKey:'Cmd+T', tier:'beginner' },
+    { id:'transform-again', app:'ps', category:'transform', action:'ทำซ้ำ Transform ล่าสุด (Transform Again)', winKey:'Ctrl+Shift+Alt+T', macKey:'Cmd+Shift+Option+T', tier:'secret', note:'กด Ctrl+J แล้วกดนี้ซ้ำๆ จะได้ pattern หมุน/ขยายไล่ระดับอัตโนมัติ' },
+    { id:'transform-scalecenter', app:'ps', category:'transform', action:'ย่อ/ขยายจากจุดกึ่งกลาง ระหว่าง Free Transform (Scale from Center)', winKey:'Alt+drag handle', macKey:'Option+drag handle', tier:'pro' },
+    { id:'transform-shiftgotcha', app:'ps', category:'transform', action:'ลาก handle มุมเฉยๆ = คงสัดส่วนอัตโนมัติ (Corner Handle Behavior เปลี่ยนใน PS 2019+)', winKey:'(ไม่ต้องกด Shift)', macKey:'(ไม่ต้องกด Shift)', tier:'secret', note:'คนใช้ PS มานานมักไม่รู้ว่า default สลับไปแล้ว — กด Shift ตอนนี้กลับปลดล็อกสัดส่วนแทน' },
+    { id:'transform-commit', app:'both', category:'transform', action:'ยืนยันการ Transform (Commit Transform)', winKey:'Enter', macKey:'Return', tier:'beginner' },
+    { id:'transform-cancel', app:'both', category:'transform', action:'ยกเลิกการ Transform (Cancel Transform)', winKey:'Esc', macKey:'Esc', tier:'beginner' },
+
+    // ---------- LAYER ----------
+    { id:'layer-newraster', app:'both', category:'layer', action:'สร้างเลเยอร์ Raster ใหม่ (New Raster Layer)', winKey:'Ctrl+Shift+N', macKey:'Cmd+Shift+N', tier:'intermediate' },
+    { id:'layer-newfill-csp', app:'csp', category:'layer', action:'สร้างเลเยอร์สีพื้นใหม่ (New Fill Layer)', winKey:'Ctrl+Shift+M', macKey:'Cmd+Shift+M', tier:'intermediate', note:'จากเมนู Layer > New Layer > Fill' },
+    { id:'layer-clip-default', app:'both', category:'layer', action:'Clip เข้ากับเลเยอร์ด้านล่าง (Clipping Mask)', winKey:'Ctrl+Alt+G', macKey:'Cmd+Option+G', tier:'pro', note:'default ทั้ง Photoshop และ Clip Studio Paint', tags:['clipping mask','alpha lock'] },
+    { id:'layer-clip-custom', app:'csp', category:'layer', action:'Clip เข้ากับเลเยอร์ด้านล่าง — คีย์ที่ตั้งเอง (Custom: Clipping Mask)', winKey:'Shift+G', macKey:'—', tier:'pro', isCustom:true, overrides:'layer-clip-default', note:'ตั้งเองแทน default เพราะกดถี่มากระหว่างลงแสงเงา', tags:['clipping mask'] },
+    { id:'layer-jump-ps', app:'ps', category:'layer', action:'คลิก Object บน Canvas ด้วย Move Tool เพื่อกระโดดไปเลเยอร์นั้น (Jump to Layer / Auto-Select)', winKey:'Move Tool (V) + Ctrl+click object', macKey:'Move Tool (V) + Cmd+click object', tier:'pro', note:'กด Ctrl ค้างระหว่างใช้ Move Tool จะเปิด Auto-Select ชั่วคราวโดยไม่ต้องติ๊กใน Options Bar', tags:['auto-select','move tool','jump to layer'] },
+    { id:'layer-jump-csp', app:'csp', category:'layer', action:'คลิก Object บน Canvas เพื่อกระโดดไปเลเยอร์นั้น (Jump to Layer / Select Layer by Click)', winKey:'Ctrl+Shift+click (หรือ drag)', macKey:'Cmd+Shift+click (หรือ drag)', tier:'pro', note:'ทำหน้าที่เดียวกับ Photoshop (Jump to Layer) แต่คนละ modifier — ชื่อ Select Layer มาจาก Clip Studio Paint official manual', tags:['select layer','jump to layer'] },
+    { id:'layer-mergedown', app:'both', category:'layer', action:'รวมกับเลเยอร์ด้านล่าง (Merge Down)', winKey:'Ctrl+E', macKey:'Cmd+E', tier:'beginner' },
+    { id:'layer-mergevisible', app:'both', category:'layer', action:'รวมทุกเลเยอร์ที่มองเห็น (Merge Visible)', winKey:'Ctrl+Shift+E', macKey:'Cmd+Shift+E', tier:'intermediate' },
+    { id:'layer-group', app:'both', category:'layer', action:'จัดกลุ่มเลเยอร์ (Group)', winKey:'Ctrl+G', macKey:'Cmd+G', tier:'beginner' },
+    { id:'layer-ungroup', app:'both', category:'layer', action:'ยกเลิกกลุ่ม (Ungroup)', winKey:'Ctrl+Shift+G', macKey:'Cmd+Shift+G', tier:'beginner' },
+    { id:'layer-rename', app:'both', category:'layer', action:'เปลี่ยนชื่อเลเยอร์ที่เลือกอยู่ — คีย์ที่ตั้งเอง (Rename Layer)', winKey:'Ctrl+Shift+R', macKey:'Cmd+Shift+R', tier:'intermediate', isCustom:true, note:'ตั้งคีย์เดียวกันทั้ง Photoshop และ Clip Studio Paint ไม่ต้อง double-click ชื่อเลเยอร์ใน panel — แก้ไข 2026-08-19: Photoshop เวอร์ชัน default โรงงานจริงๆ ไม่มี shortcut คำสั่งนี้เลยสักคีย์ (เช็คจากไฟล์ export ที่ใกล้ default ที่สุด) ทั้ง Ctrl+Shift+R และ F2 เป็นคีย์ที่ตั้งเองทั้งคู่ ไม่ใช่ F2=default ตามที่เข้าใจผิดไว้ก่อนหน้านี้ — F2 เพิ่งถูกเพิ่มเข้ามาในไฟล์ export ล่าสุดวันนี้ (2026-08-19) ส่วน CSP ฝั่งเดียวกันเพิ่ง bind F2 เพิ่มเมื่อ 2026-08-09 หลังย้าย F2 ออกจาก Cut — CSP Cut ตอนนี้เหลือแค่ Ctrl+X อย่างเดียว', tags:['rename layer'] },
+    { id:'layer-movedown', app:'ps', category:'layer', action:'ย้ายเลเยอร์ลง 1 ตำแหน่งในสแตก (Move Layer Down)', winKey:'Ctrl+[', macKey:'Cmd+[', tier:'intermediate' },
+    { id:'layer-moveup', app:'ps', category:'layer', action:'ย้ายเลเยอร์ขึ้น 1 ตำแหน่งในสแตก (Move Layer Up)', winKey:'Ctrl+]', macKey:'Cmd+]', tier:'intermediate' },
+    { id:'layer-tofront', app:'ps', category:'layer', action:'ย้ายเลเยอร์ไปบนสุด (Bring to Front)', winKey:'Ctrl+Shift+]', macKey:'Cmd+Shift+]', tier:'intermediate' },
+    { id:'layer-toback', app:'ps', category:'layer', action:'ย้ายเลเยอร์ไปล่างสุด (Send to Back)', winKey:'Ctrl+Shift+[', macKey:'Cmd+Shift+[', tier:'intermediate' },
+    { id:'layer-moveup-csp', app:'csp', category:'layer', action:'ย้ายเลเยอร์ขึ้น 1 ตำแหน่งในสแตก (Layer Order: Up) — คีย์ที่ตั้งเอง', winKey:'Ctrl+]', macKey:'—', tier:'intermediate', isCustom:true, note:'เดิม CSP ไม่มี shortcut นี้เลย ตั้งเองให้มีเหมือน Photoshop — อัปเดต 2026-08-13: สลับทิศทางวงเล็บใหม่ให้ตรงกับ Photoshop เป๊ะแล้ว (Up=Ctrl+] เหมือนกันทั้งสองโปรแกรม ก่อนหน้านี้เคยตั้งสลับด้านไว้)', tags:['layer order'] },
+    { id:'layer-movedown-csp', app:'csp', category:'layer', action:'ย้ายเลเยอร์ลง 1 ตำแหน่งในสแตก (Layer Order: Down) — คีย์ที่ตั้งเอง', winKey:'Ctrl+[', macKey:'—', tier:'intermediate', isCustom:true, note:'เดิม CSP ไม่มี shortcut นี้เลย ตั้งเองให้มีเหมือน Photoshop — อัปเดต 2026-08-13: สลับทิศทางวงเล็บใหม่ให้ตรงกับ Photoshop เป๊ะแล้ว (Down=Ctrl+[ เหมือนกันทั้งสองโปรแกรม)', tags:['layer order'] },
+    { id:'layer-tofront-csp', app:'csp', category:'layer', action:'ย้ายเลเยอร์ไปบนสุด (Layer Order: Top) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Shift+]', macKey:'—', tier:'intermediate', isCustom:true, note:'เดิม CSP ไม่มี shortcut นี้เลย ตั้งเองให้มีเหมือน Photoshop — อัปเดต 2026-08-13: สลับทิศทางวงเล็บใหม่ให้ตรงกับ Photoshop เป๊ะแล้ว (Top=Ctrl+Shift+] เหมือนกันทั้งสองโปรแกรม)', tags:['layer order'] },
+    { id:'layer-toback-csp', app:'csp', category:'layer', action:'ย้ายเลเยอร์ไปล่างสุด (Layer Order: Bottom) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Shift+[', macKey:'—', tier:'intermediate', isCustom:true, note:'เดิม CSP ไม่มี shortcut นี้เลย ตั้งเองให้มีเหมือน Photoshop — อัปเดต 2026-08-13: สลับทิศทางวงเล็บใหม่ให้ตรงกับ Photoshop เป๊ะแล้ว (Bottom=Ctrl+Shift+[ เหมือนกันทั้งสองโปรแกรม)', tags:['layer order'] },
+    { id:'layer-mergeselected-default-csp', app:'csp', category:'layer', action:'รวมเฉพาะเลเยอร์ที่เลือกไว้ (Merge Selected Layers)', winKey:'Shift+Alt+E', macKey:'—', tier:'intermediate' },
+    { id:'layer-mergeselected-custom-csp', app:'csp', category:'layer', action:'รวมเฉพาะเลเยอร์ที่เลือกไว้ — คีย์ที่ตั้งเอง (Custom: Merge Selected Layers)', winKey:'Ctrl+Alt+E', macKey:'—', tier:'intermediate', isCustom:true, overrides:'layer-mergeselected-default-csp', note:'ตั้งเองแทน default (Shift+Alt+E)' },
+    { id:'layer-selectbelow', app:'both', category:'layer', action:'เลือก (active) เลเยอร์ถัดไปด้านล่าง โดยไม่ต้องคลิกใน Panel (Select Next Layer Below)', winKey:'Alt+[', macKey:'Option+[', tier:'pro', note:'สลับเลเยอร์ที่กำลังแก้ไขได้เร็วโดยไม่ต้องเอาเมาส์ไปคลิกที่ Layers panel เลย', tags:['select layer','active layer'] },
+    { id:'layer-selectabove', app:'both', category:'layer', action:'เลือก (active) เลเยอร์ถัดไปด้านบน โดยไม่ต้องคลิกใน Panel (Select Next Layer Above)', winKey:'Alt+]', macKey:'Option+]', tier:'pro', note:'สลับเลเยอร์ที่กำลังแก้ไขได้เร็วโดยไม่ต้องเอาเมาส์ไปคลิกที่ Layers panel เลย', tags:['select layer','active layer'] },
+    { id:'layer-soloalt', app:'both', category:'layer', action:'Alt+click ไอคอนตา = ซ่อนเลเยอร์อื่นทั้งหมด คลิกซ้ำเพื่อคืนค่า (Solo Layer)', winKey:'Alt+click 👁', macKey:'Option+click 👁', tier:'secret', note:'ดูเลเยอร์เดียวโดยไม่ต้องปิดทีละอัน' },
+    { id:'layer-eyedrag', app:'ps', category:'layer', action:'ลากผ่านไอคอนตาหลายเลเยอร์ = toggle การมองเห็นเป็นช่วง (Drag-toggle Visibility)', winKey:'drag ผ่านไอคอน 👁', macKey:'drag ผ่านไอคอน 👁', tier:'secret' },
+    { id:'layer-maskhide', app:'ps', category:'layer', action:'Ctrl+click ปุ่ม Add Layer Mask = สร้าง mask ที่ซ่อน selection แทนที่จะเผย (Reveal→Hide Mask)', winKey:'Ctrl+click ปุ่ม Mask', macKey:'Cmd+click ปุ่ม Mask', tier:'secret' },
+    { id:'layer-maskblack', app:'ps', category:'layer', action:'Alt+click ปุ่ม Add Layer Mask = สร้าง mask สีดำ ซ่อนทั้งหมด แล้วค่อยแปรงเปิดทีหลัง (Hide-All Mask)', winKey:'Alt+click ปุ่ม Mask', macKey:'Option+click ปุ่ม Mask', tier:'pro' },
+    { id:'layer-alttoclip', app:'ps', category:'layer', action:'Alt+click เส้นแบ่งระหว่าง 2 เลเยอร์ใน panel = สร้าง Clipping Mask ด้วยเมาส์ (Alt-click Clipping Mask)', winKey:'Alt+click เส้นแบ่ง layer', macKey:'Option+click เส้นแบ่ง layer', tier:'secret', tags:['clipping mask'] },
+
+    // ---------- SELECT ----------
+    { id:'select-deselect', app:'both', category:'select', action:'ยกเลิก Selection (Deselect)', winKey:'Ctrl+D', macKey:'Cmd+D', tier:'beginner' },
+    { id:'select-reselect', app:'both', category:'select', action:'เรียก Selection ล่าสุดกลับมา (Reselect)', winKey:'Ctrl+Shift+D', macKey:'Cmd+Shift+D', tier:'intermediate' },
+    { id:'select-inverse', app:'both', category:'select', action:'สลับขอบเขต Selection (Inverse)', winKey:'Ctrl+Shift+I', macKey:'Cmd+Shift+I', tier:'intermediate' },
+    { id:'select-all', app:'both', category:'select', action:'เลือกทั้งหมด (Select All)', winKey:'Ctrl+A', macKey:'Cmd+A', tier:'beginner' },
+    { id:'select-loadalpha', app:'both', category:'select', action:'โหลด Alpha/Opaque ของเลเยอร์เป็น Selection (Load Selection from Alpha)', winKey:'Ctrl+click thumbnail', macKey:'Cmd+click thumbnail', tier:'secret', note:'คลิกที่ thumbnail ใน Layers panel โดยตรง', tags:['alpha channel','opaque'] },
+    { id:'select-add', app:'both', category:'select', action:'เพิ่มเข้า Selection ปัจจุบัน (Add to Selection)', winKey:'Ctrl+Shift+click thumbnail', macKey:'Cmd+Shift+click thumbnail', tier:'pro' },
+    { id:'select-subtract', app:'both', category:'select', action:'ตัดออกจาก Selection ปัจจุบัน (Subtract from Selection)', winKey:'Ctrl+Alt+click thumbnail', macKey:'Cmd+Option+click thumbnail', tier:'pro' },
+    { id:'select-intersect', app:'both', category:'select', action:'เลือกเฉพาะส่วนที่ซ้อนทับ (Intersect Selection)', winKey:'Ctrl+Shift+Alt+click thumbnail', macKey:'Cmd+Shift+Option+click thumbnail', tier:'secret' },
+    { id:'select-transformsel', app:'ps', category:'select', action:'ปรับขนาด/หมุนขอบเขต Selection โดยไม่กระทบพิกเซล (Transform Selection)', winKey:'– (แนะนำตั้งเอง)', macKey:'– (แนะนำตั้งเอง)', tier:'pro', note:'Select > Transform Selection ไม่มี default key จากโรงงาน แต่ใช้บ่อยมากตอนขยาย/ย่อขอบเขตแบบไม่ทำลายภาพ' },
+    { id:'select-colorgamut-csp', app:'csp', category:'select', action:'เลือกช่วงสีที่ใกล้เคียงกันทั้งภาพ (Select Color Gamut) — คีย์ที่ตั้งเอง', winKey:'F', macKey:'—', tier:'pro', isCustom:true, note:'เดิมไม่มี shortcut เท่าที่จำได้ ตั้งเอง', tags:['color gamut'] },
+    { id:'select-colorrange', app:'ps', category:'select', action:'เลือกพื้นที่ตามช่วงสี/โทนที่ใกล้เคียงกัน (Color Range) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Shift+Alt+C', macKey:'Cmd+Shift+Option+C', tier:'pro', isCustom:true, note:'ตั้งเอง 2026-08-19 — เดิม default โรงงานไม่มีคีย์ลัด ย้ายคีย์ Ctrl+Shift+Alt+C มาจาก Content-Aware Scale แทน (ของเดิมใช้น้อยกว่ามาก ตอนนี้ Content-Aware Scale ไม่มีคีย์ลัดแล้ว) — พอจะเทียบเคียงได้กับ Select Color Gamut ฝั่ง CSP (ดู select-colorgamut-csp) แม้กลไกจะไม่เหมือนกันเป๊ะ', tags:['color range'] },
+    { id:'select-loadselection', app:'ps', category:'select', action:'โหลด Selection ที่เคยบันทึกไว้กลับมาใช้ (Load Selection) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Shift+Alt+L', macKey:'Cmd+Shift+Option+L', tier:'pro', isCustom:true, note:'ตั้งเอง 2026-08-19 — เดิม default โรงงานไม่มีคีย์ลัด ย้ายคีย์ Ctrl+Shift+Alt+L มาจาก Auto Contrast แทน (ของเดิมใช้น้อยกว่ามาก ตอนนี้ Auto Contrast ไม่มีคีย์ลัดแล้ว)', tags:['load selection'] },
+    { id:'select-saveselection', app:'ps', category:'select', action:'บันทึก Selection ปัจจุบันเก็บไว้ใช้ทีหลัง (Save Selection) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Shift+Alt+S', macKey:'Cmd+Shift+Option+S', tier:'pro', isCustom:true, note:'ตั้งเอง 2026-08-19 — เดิม default โรงงานไม่มีคีย์ลัด ย้ายคีย์ Ctrl+Shift+Alt+S มาจาก Export > Save for Web (Legacy) แทน (ฟีเจอร์เก่าที่แทบไม่ได้ใช้ — ดู file-export-legacy)', tags:['save selection'] },
+
+    // ---------- VIEW ----------
+    { id:'view-zoomin', app:'both', category:'view', action:'ซูมเข้า (Zoom In)', winKey:'Ctrl++', macKey:'Cmd++', tier:'beginner' },
+    { id:'view-zoomout', app:'both', category:'view', action:'ซูมออก (Zoom Out)', winKey:'Ctrl+-', macKey:'Cmd+-', tier:'beginner' },
+    { id:'view-fitscreen', app:'ps', category:'view', action:'ปรับให้พอดีหน้าจอ (Fit on Screen)', winKey:'Ctrl+0', macKey:'Cmd+0', tier:'beginner' },
+    { id:'view-fitscreen-csp', app:'csp', category:'view', action:'ปรับให้พอดีหน้าจอ (Fit to Screen) — คีย์ที่ตั้งเอง', winKey:'Ctrl+0', macKey:'—', tier:'beginner', isCustom:true, note:'อัปเดต 2026-08-11: เพิ่ม Ctrl+0 (แป้นตัวเลขแถวบนปกติ) เข้ามาอีกคีย์ ตอนนี้กด Ctrl+0 ได้ตรงเป๊ะเหมือน Photoshop แล้ว — ปุ่ม Ctrl+Num0 (numpad) เดิมก็ยังใช้ได้อยู่เหมือนกัน ใช้ปุ่มไหนก็ได้' },
+    { id:'view-100', app:'both', category:'view', action:'ซูม 100% (Actual Pixels)', winKey:'Ctrl+1', macKey:'Cmd+1', tier:'intermediate', note:'อัปเดต 2026-08-12: CSP เพิ่ม Ctrl+1 เข้ามาอีกคีย์ให้ตรงกับ Photoshop เป๊ะ (เดิม CSP มีแค่ Ctrl+Num1 จากแป้น numpad)' },
+    { id:'view-pan', app:'both', category:'view', action:'แพนภาพ กดค้าง (Pan)', winKey:'Space (hold)', macKey:'Space (hold)', tier:'beginner' },
+    { id:'view-zoomdrag', app:'ps', category:'view', action:'ซูมแบบลากเมาส์ (Scrubby Zoom) — ลากซ้ายขวาต่อเนื่องไม่ต้องปล่อยแล้วกดใหม่', winKey:'Ctrl+Space+drag', macKey:'Cmd+Space+drag', tier:'pro' },
+    { id:'view-rotatetool', app:'ps', category:'view', action:'หมุนมุมมอง Canvas (Rotate View Tool) — ไม่กระทบไฟล์จริง', winKey:'R แล้วลาก', macKey:'R แล้วลาก', tier:'intermediate' },
+    { id:'view-flipcanvas', app:'both', category:'view', action:'พลิกมุมมอง Canvas แนวนอนชั่วคราวเพื่อเช็คสมดุลภาพ ไม่กระทบไฟล์จริง (View: Flip Horizontal) — คีย์ที่ตั้งเอง', winKey:'F5', macKey:'F5', tier:'pro', isCustom:true, note:'ยืนยันจากเจ้าของเครื่อง: ตั้งเองทั้งสองโปรแกรม ไม่ใช่ default จากโรงงาน — เป็นเทคนิคเช็ค composition/สัดส่วนที่มืออาชีพใช้ประจำ, ไม่ใช่ Image Rotation > Flip Canvas ที่กลับภาพจริงแบบถาวร' },
+    { id:'view-flipcanvas-v-csp', app:'csp', category:'view', action:'พลิกมุมมอง Canvas แนวตั้งชั่วคราวเพื่อเช็คสมดุลภาพ (View: Flip Vertical) — คีย์ที่ตั้งเอง', winKey:'F6', macKey:'—', tier:'pro', isCustom:true, note:'ยืนยันจากเจ้าของเครื่อง: ตั้งเอง ไม่ใช่ default จากโรงงาน (เหมือนกับ Flip Horizontal ด้านบน)' },
+    { id:'view-toggleui', app:'both', category:'view', action:'ซ่อน/แสดง Panel ทั้งหมด (Toggle All Panels)', winKey:'Tab', macKey:'Tab', tier:'intermediate' },
+    { id:'view-togglesidepanel', app:'ps', category:'view', action:'ซ่อนเฉพาะ Panel ข้าง เก็บ Toolbar ไว้ (Toggle Side Panels)', winKey:'Shift+Tab', macKey:'Shift+Tab', tier:'intermediate' },
+    { id:'view-screenmode', app:'ps', category:'view', action:'สลับโหมดหน้าจอ (Standard / Full Screen)', winKey:'F', macKey:'F', tier:'intermediate' },
+    { id:'view-resetrotationinversion-csp', app:'csp', category:'view', action:'รีเซ็ตทั้งมุมหมุนและการพลิกแคนวาสกลับสู่ปกติ (Reset Rotation/Inversion) — คีย์ที่ตั้งเอง', winKey:'Ctrl+Q', macKey:'—', tier:'intermediate', isCustom:true, note:'ตั้งเอง — ย้าย Ctrl+Q มาจาก Quit (ดู file-quit-csp) เพราะกดคำสั่งนี้บ่อยระหว่างวาดมากกว่า Quit', tags:['rotate view','flip canvas'] },
+    { id:'view-resetrotation-csp', app:'csp', category:'view', action:'รีเซ็ตมุมหมุนแคนวาสอย่างเดียว (Reset Rotation) — คีย์ที่ตั้งเอง', winKey:'Q', macKey:'—', tier:'intermediate', isCustom:true, note:'ตั้งเอง', tags:['rotate view'] },
+    { id:'view-selectionborder-csp', app:'csp', category:'view', action:'ซ่อน/แสดงเส้นขอบ Selection (Selection Border) — คีย์ที่ตั้งเอง (ไม่ชัวร์ 100%)', winKey:'Ctrl+H', macKey:'—', tier:'intermediate', isCustom:true, note:'จำได้ลางๆ ว่าเดิมไม่มี shortcut นี้ น่าจะตั้งเอง แต่ไม่ชัวร์ 100%', tags:['selection border'] },
+
+    // ---------- FILTER ----------
+    { id:'filter-repeat', app:'ps', category:'filter', action:'เรียกใช้ Filter ล่าสุดซ้ำ (Last Filter)', winKey:'Ctrl+Alt+F', macKey:'Cmd+Option+F', tier:'intermediate', note:'อัปเดต: Ctrl+F ไม่ใช่ปุ่ม repeat filter อีกต่อไป — Photoshop ย้าย Ctrl+F ไปให้ฟีเจอร์ Search แทนแล้ว (ดู edit-search-ps) ตอนนี้เหลือ Ctrl+Alt+F ปุ่มเดียวสำหรับเรียก Filter ล่าสุดซ้ำ' },
+
+    // ---------- WINDOW ----------
+    { id:'window-rulers', app:'ps', category:'window', action:'แสดง/ซ่อนไม้บรรทัด (Rulers)', winKey:'Ctrl+R', macKey:'Cmd+R', tier:'beginner' },
+    { id:'window-guides', app:'ps', category:'window', action:'แสดง/ซ่อน Guides (Toggle Guides)', winKey:'Ctrl+;', macKey:'Cmd+;', tier:'intermediate' },
+    { id:'window-snap', app:'ps', category:'window', action:'เปิด/ปิด Snap (Toggle Snap)', winKey:'Ctrl+Shift+;', macKey:'Cmd+Shift+;', tier:'intermediate' },
+
+    // ---------- BRUSH & DRAWING ----------
+    { id:'brush-sizedown', app:'both', category:'brush', action:'ลดขนาดหัวแปรง (Decrease Brush Size)', winKey:'[', macKey:'[', tier:'beginner' },
+    { id:'brush-sizeup', app:'both', category:'brush', action:'เพิ่มขนาดหัวแปรง (Increase Brush Size)', winKey:']', macKey:']', tier:'beginner' },
+    { id:'brush-hardnessdown', app:'ps', category:'brush', action:'ลดความคมของขอบแปรง (Decrease Hardness)', winKey:'Shift+[', macKey:'Shift+[', tier:'intermediate' },
+    { id:'brush-hardnessup', app:'ps', category:'brush', action:'เพิ่มความคมของขอบแปรง (Increase Hardness)', winKey:'Shift+]', macKey:'Shift+]', tier:'intermediate' },
+    { id:'brush-eyedropper', app:'both', category:'brush', action:'กด Alt ค้าง สลับเป็น Eyedropper ชั่วคราวระหว่างใช้แปรง', winKey:'Alt (hold)', macKey:'Option (hold)', tier:'intermediate' },
+    { id:'brush-straightline', app:'both', category:'brush', action:'วาดเส้นตรง กด Shift ค้างระหว่างลาก (Straight Line)', winKey:'Shift+drag', macKey:'Shift+drag', tier:'beginner' },
+    { id:'brush-straightline2', app:'both', category:'brush', action:'วาดเส้นตรงระหว่าง 2 จุด คลิกจุดแรก แล้ว Shift+คลิกจุดที่สอง (Straight Line Between Points)', winKey:'click แล้ว Shift+click', macKey:'click แล้ว Shift+click', tier:'intermediate' },
+    { id:'brush-capslock', app:'ps', category:'brush', action:'สลับ Cursor แปรงเป็นแบบ Crosshair แม่นยำ (Precise Cursor)', winKey:'Caps Lock', macKey:'Caps Lock', tier:'intermediate' },
+    { id:'tool-reset-default', app:'csp', category:'brush', action:'รีเซ็ตค่าเครื่องมือ/หัวแปรง (Opacity, Size ฯลฯ ที่ปรับไว้) กลับเป็นค่า Default — คีย์ที่ตั้งเอง (Reset Tool / Reset Brush)', winKey:'Shift+R', macKey:'—', tier:'pro', isCustom:true, note:"ไม่มี default key จากโรงงาน ตั้งเองผ่าน File > Shortcut Settings — เดิมตั้งไว้ 2 ปุ่มคู่กัน (Shift+R, Alt+R) แล้วทยอยเพิ่มมาเรื่อยๆ จนตอนนี้ (อัปเดต 2026-08-12) มีทั้งหมด 5 ปุ่มที่ให้ผลเหมือนกัน: Shift+R, Alt+R, Alt+P, Ctrl+', Ctrl+;", tags:['reset tool','reset brush','default settings'] },
+    { id:'tool-subtoolgroup-prev-csp', app:'csp', category:'brush', action:'สลับไปกลุ่ม Sub Tool ก่อนหน้า (Switch to Previous Sub Tool Group) — default โรงงาน', winKey:'Ctrl+,', macKey:'—', tier:'intermediate', note:'คนละคำสั่งกับ "Switch to previous sub tool" ปกติ (คีย์ , เฉยๆ ที่สลับทีละ sub tool ในกลุ่มเดียวกัน) — อันนี้กระโดดข้ามไปกลุ่มก่อนหน้าเลย เป็นค่า default ของโปรแกรม ไม่ได้ตั้งเอง — มี Alt+, เป็นอีกคีย์ที่ให้ผลเหมือนกันด้วย', tags:['sub tool','tool group'] },
+    { id:'tool-subtoolgroup-next-csp', app:'csp', category:'brush', action:'สลับไปกลุ่ม Sub Tool ถัดไป (Switch to Next Sub Tool Group) — default โรงงาน', winKey:'Ctrl+.', macKey:'—', tier:'intermediate', note:'คนละคำสั่งกับ "Switch to next sub tool" ปกติ (คีย์ . เฉยๆ ที่สลับทีละ sub tool ในกลุ่มเดียวกัน) — อันนี้กระโดดข้ามไปกลุ่มถัดไปเลย เป็นค่า default ของโปรแกรม ไม่ได้ตั้งเอง — มี Alt+. เป็นอีกคีย์ที่ให้ผลเหมือนกันด้วย', tags:['sub tool','tool group'] },
+    { id:'tool-opacitynum-csp', app:'csp', category:'brush', action:'ตั้งค่าความทึบแสงของหมึก/หัวแปรงด่วนด้วยปุ่มตัวเลข (Set Opacity by Number) — คีย์ที่ตั้งเอง', winKey:'Num0–Num9', macKey:'—', tier:'pro', isCustom:true, note:'ตั้งเอง (Num1=10% ... Num9=90%, Num0=100%) เหมือน Photoshop', tags:['opacity','ink opacity'] },
+    { id:'tool-eraser-default-csp', app:'csp', category:'brush', action:'สลับไปเครื่องมือ Eraser (ยางลบ)', winKey:'E', macKey:'—', tier:'beginner' },
+    { id:'tool-eraser-custom-csp', app:'csp', category:'brush', action:'สลับไปเครื่องมือ Eraser — คีย์ที่ตั้งเอง (Custom: Eraser)', winKey:'M', macKey:'—', tier:'beginner', isCustom:true, overrides:'tool-eraser-default-csp', note:'ตั้งเองแทน default (E) — เอา E เดิมไปให้ Decoration แทน (ดู tool-decoration-custom-csp)' },
+    { id:'tool-decoration-default-csp', app:'csp', category:'brush', action:'สลับไปเครื่องมือ Decoration', winKey:'B', macKey:'—', tier:'intermediate' },
+    { id:'tool-decoration-custom-csp', app:'csp', category:'brush', action:'สลับไปเครื่องมือ Decoration — คีย์ที่ตั้งเอง (Custom: Decoration)', winKey:'E', macKey:'—', tier:'intermediate', isCustom:true, overrides:'tool-decoration-default-csp', note:'ตั้งเองแทน default (B) — ใช้ E ที่ว่างจาก Eraser แทน' },
+    { id:'tool-figure-csp', app:'csp', category:'brush', action:'สลับไปเครื่องมือ Figure (รูปทรง/เส้น) — คีย์ที่ตั้งเอง', winKey:'P', macKey:'—', tier:'intermediate', isCustom:true, note:'ตั้งเอง' },
+    { id:'tool-blend-csp', app:'csp', category:'brush', action:'สลับไปเครื่องมือ Blend (ผสม/เกลี่ยสี) — คีย์ที่ตั้งเอง (ไม่ชัวร์ 100%)', winKey:'J', macKey:'—', tier:'intermediate', isCustom:true, note:'น่าจะตั้งเอง แต่ค่านี้ก็ตรงกับ default ที่พบในเอกสาร official ด้วย เลยไม่ชัวร์ 100% ว่าเคยเปลี่ยนจริงหรือเปล่า' },
+
+    // ---------- COLOR ----------
+    { id:'color-swap', app:'both', category:'color', action:'สลับสีพื้นหน้า/พื้นหลัง (Swap FG/BG)', winKey:'X', macKey:'X', tier:'beginner' },
+    { id:'color-default', app:'both', category:'color', action:'รีเซ็ตเป็นสีดำ/ขาว (Default Colors)', winKey:'D', macKey:'D', tier:'beginner' },
+    { id:'color-fillfg', app:'both', category:'color', action:'เติมสีพื้นหน้าทั้งเลเยอร์/Selection (Fill Foreground)', winKey:'Alt+Backspace', macKey:'Option+Delete', tier:'beginner' },
+    { id:'color-fillbg', app:'both', category:'color', action:'เติมสีพื้นหลังทั้งเลเยอร์/Selection (Fill Background)', winKey:'Ctrl+Backspace', macKey:'Cmd+Delete', tier:'beginner' },
+    { id:'color-fillfglock', app:'ps', category:'color', action:'เติมสีพื้นหน้าเฉพาะส่วนทึบแสง เคารพ Transparency Lock อัตโนมัติ (Fill FG, Preserve Transparency)', winKey:'Alt+Shift+Backspace', macKey:'Option+Shift+Delete', tier:'pro', note:'ไม่ต้องกดล็อก transparent pixel เอง' },
+    { id:'color-fillbglock', app:'ps', category:'color', action:'เติมสีพื้นหลังเฉพาะส่วนทึบแสง เคารพ Transparency Lock อัตโนมัติ (Fill BG, Preserve Transparency)', winKey:'Ctrl+Shift+Backspace', macKey:'Cmd+Shift+Delete', tier:'pro' },
+
+    // ---------- LIQUIFY ----------
+    { id:'liquify-ps', app:'ps', category:'liquify', action:'เปิดใช้ Liquify Filter (บิดเกลี่ยพิกเซลด้วย Warp/Push/Pucker/Bloat)', winKey:'Ctrl+Shift+X', macKey:'Cmd+Shift+X', tier:'intermediate', note:'Filter > Liquify — แนะนำแปลงเลเยอร์เป็น Smart Object ก่อน เพื่อแก้ไขค่าซ้ำได้แบบไม่ทำลายภาพ', tags:['liquify','warp','distort'] },
+    { id:'liquify-csp', app:'csp', category:'liquify', action:'เปิดใช้เครื่องมือ Liquify — คีย์ที่ตั้งเอง (บิดเกลี่ยพิกเซลด้วยแปรง)', winKey:'K', macKey:'K', tier:'pro', isCustom:true, note:'อยู่ใน Tool palette > Liquify — ไม่มี default key จากโรงงาน ตั้งเองผ่าน File > Shortcut Settings (ที่ตั้งไว้ในฮับนี้คือ K) — อัปเดต 2026-08-06: เปลี่ยนคีย์จาก F เป็น K', tags:['liquify','mesh transformation','distort'] },
+  ];
+</script>
+
+<!-- ============================================================
+     SECTION: APP LOGIC — tree render / filter / command palette
+     ============================================================ -->
+<script>
+(function () {
+  /* ---- inline SVG icon set (self-authored, outline style — no external font/CDN) ---- */
+  function svgIcon(inner, extraClass) {
+    return `<svg class="icon ${extraClass || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+  }
+  const ICONS = {
+    file: svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline>'),
+    scissors: svgIcon('<circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><line x1="20" y1="4" x2="8.12" y2="15.88"></line><line x1="14.47" y1="14.48" x2="20" y2="20"></line><line x1="8.12" y1="8.12" x2="12" y2="12"></line>'),
+    transform: svgIcon('<polyline points="8 7 3 12 8 17"></polyline><polyline points="16 7 21 12 16 17"></polyline>'),
+    layers: svgIcon('<polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline>'),
+    select: svgIcon('<rect x="4" y="4" width="16" height="16" rx="1" stroke-dasharray="3 3"></rect>'),
+    eye: svgIcon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>'),
+    filter: svgIcon('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>'),
+    monitor: svgIcon('<rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line>'),
+    brush: svgIcon('<path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>'),
+    droplet: svgIcon('<path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>'),
+    liquify: svgIcon('<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 5-6 7.5 0"></path>'),
+    star: svgIcon('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"></polygon>', 'icon-fill'),
+    list: svgIcon('<line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line>'),
+    chevronRight: svgIcon('<polyline points="9 18 15 12 9 6"></polyline>', 'icon-sm'),
+    chevronDown: svgIcon('<polyline points="6 9 12 15 18 9"></polyline>', 'icon-sm'),
+    moon: svgIcon('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'),
+    sun: svgIcon('<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>'),
+  };
+
+  const state = {
+    app: 'all',
+    category: 'all',
+    tiers: new Set(['beginner', 'intermediate', 'pro', 'secret']),
+    customOnly: false,
+    expanded: new Set(['group-menu', 'group-tools']),
+  };
+
+  const el = {
+    sidebar: document.getElementById('sidebar'),
+    content: document.getElementById('content'),
+    resultCount: document.getElementById('result-count'),
+    appTabs: document.getElementById('app-tabs'),
+    tierChips: document.getElementById('tier-chips'),
+    customToggle: document.getElementById('custom-toggle'),
+    resetBtn: document.getElementById('reset-filters-btn'),
+    themeBtn: document.getElementById('theme-toggle-btn'),
+    searchBtn: document.getElementById('navbar-search-btn'),
+    sidebarToggleBtn: document.getElementById('sidebar-toggle-btn'),
+    paletteOverlay: document.getElementById('palette-overlay'),
+    paletteInput: document.getElementById('palette-input'),
+    paletteResults: document.getElementById('palette-results'),
+  };
+
+  const byId = {};
+  SHORTCUTS.forEach(s => { byId[s.id] = s; });
+
+  const CATEGORY_INFO = {};
+  (function buildCategoryInfo(nodes) {
+    nodes.forEach(n => {
+      CATEGORY_INFO[n.key] = { label: n.label, icon: n.icon };
+      if (n.children) buildCategoryInfo(n.children);
+    });
+  })(MENU_TREE);
+
+  function getCategoryOrder() {
+    const order = [];
+    (function walk(nodes) {
+      nodes.forEach(n => {
+        if (n.children) {
+          if (!n.key.startsWith('group-')) order.push(n.key);
+          walk(n.children);
+        } else {
+          order.push(n.key);
+        }
+      });
+    })(MENU_TREE);
+    return order;
+  }
+  const CATEGORY_ORDER = getCategoryOrder();
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  function appLabel(app) {
+    return app === 'ps' ? 'Photoshop' : app === 'csp' ? 'Clip Studio Paint' : 'ทั้งคู่';
+  }
+
+  function tierLabel(tier) {
+    const t = TIERS.find(t => t.key === tier);
+    return t ? t.label : tier;
+  }
+
+  /* ---------------- Theme ---------------- */
+  function initTheme() {
+    const saved = localStorage.getItem('shx-theme');
+    const theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+    el.themeBtn.innerHTML = theme === 'dark' ? ICONS.moon : ICONS.sun;
+  }
+  el.themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('shx-theme', next);
+    el.themeBtn.innerHTML = next === 'dark' ? ICONS.moon : ICONS.sun;
+  });
+
+  /* ---------------- Sidebar tree ---------------- */
+  function renderTree() {
+    function renderNode(node, depth) {
+      const hasChildren = !!node.children;
+      const isGroup = node.key.startsWith('group-');
+      const expanded = state.expanded.has(node.key);
+      const isActive = state.category === node.key;
+      let html = `<div class="tree-row" style="--depth:${depth}">`;
+      html += `<div class="tree-node ${isActive ? 'active' : ''} ${isGroup ? 'is-group' : ''}" data-key="${node.key}" data-group="${isGroup}">`;
+      if (hasChildren) {
+        html += `<button class="tree-chevron" data-toggle="${node.key}" type="button">${expanded ? ICONS.chevronDown : ICONS.chevronRight}</button>`;
+      } else {
+        html += `<span class="tree-chevron-spacer"></span>`;
+      }
+      html += `<span class="tree-icon">${node.icon ? (ICONS[node.icon] || '') : ''}</span><span class="tree-label">${escapeHtml(node.label)}</span>`;
+      html += `</div>`;
+      if (hasChildren && expanded) {
+        html += `<div class="tree-children">` + node.children.map(c => renderNode(c, depth + 1)).join('') + `</div>`;
+      }
+      html += `</div>`;
+      return html;
+    }
+    const allRow = `<div class="tree-row" style="--depth:0">
+        <div class="tree-node ${state.category === 'all' ? 'active' : ''}" data-key="all" data-group="false">
+          <span class="tree-chevron-spacer"></span><span class="tree-icon">${ICONS.list}</span><span class="tree-label">ทั้งหมด</span>
+        </div></div>`;
+    el.sidebar.innerHTML = allRow + MENU_TREE.map(n => renderNode(n, 0)).join('');
+  }
+
+  el.sidebar.addEventListener('click', e => {
+    const chevronBtn = e.target.closest('.tree-chevron');
+    if (chevronBtn) {
+      const key = chevronBtn.dataset.toggle;
+      state.expanded.has(key) ? state.expanded.delete(key) : state.expanded.add(key);
+      renderTree();
+      return;
+    }
+    const node = e.target.closest('.tree-node');
+    if (!node) return;
+    const key = node.dataset.key;
+    const isGroup = node.dataset.group === 'true';
+    if (isGroup) {
+      state.expanded.has(key) ? state.expanded.delete(key) : state.expanded.add(key);
+      renderTree();
+    } else {
+      state.category = key;
+      renderTree();
+      renderContent();
+      if (window.innerWidth <= 800) document.getElementById('sidebar').classList.remove('open');
+    }
+  });
+
+  /* ---------------- Filtering ---------------- */
+  function matchApp(item) {
+    if (state.app === 'all') return true;
+    if (state.app === 'both') return item.app === 'both';
+    return item.app === state.app || item.app === 'both';
+  }
+
+  function getFiltered() {
+    return SHORTCUTS.filter(item => {
+      const matchC = state.category === 'all' || item.category === state.category;
+      const matchT = state.tiers.has(item.tier);
+      const matchCustom = !state.customOnly || item.isCustom;
+      return matchApp(item) && matchC && matchT && matchCustom;
+    });
+  }
+
+  function renderKeyCombo(str) {
+    return str.split('+').map(p => `<span class="key">${escapeHtml(p.trim())}</span>`).join('<span class="key-plus">+</span>');
+  }
+
+  function renderKeys(item) {
+    let html = '<div class="keys-block">';
+    html += `<div class="keys-row"><span class="keys-os">🪟 Win</span>${renderKeyCombo(item.winKey)}</div>`;
+    if (item.macKey && item.macKey !== '—') {
+      html += `<div class="keys-row"><span class="keys-os"> Mac</span>${renderKeyCombo(item.macKey)}</div>`;
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function renderCard(item, isChild) {
+    const badges = `<span class="badge app-badge">${appLabel(item.app)}</span>` +
+      `<span class="badge tier-${item.tier}">${tierLabel(item.tier)}</span>` +
+      (item.isCustom ? `<span class="badge custom-badge">${ICONS.star} Custom</span>` : '');
+    let html = `<article class="shortcut-card tier-${item.tier} ${isChild ? 'custom-child' : ''}" data-id="${item.id}">`;
+    html += `<div class="card-header">${isChild ? '<h4>⤷ ' : '<h3>'}${escapeHtml(item.action)}${isChild ? '</h4>' : '</h3>'}<div class="badges">${badges}</div></div>`;
+    html += renderKeys(item);
+    if (item.note) html += `<p class="card-note">${escapeHtml(item.note)}</p>`;
+    html += `</article>`;
+    return html;
+  }
+
+  function renderContent() {
+    const filtered = getFiltered();
+    const filteredIds = new Set(filtered.map(f => f.id));
+    const overrideChildren = {};
+    filtered.forEach(f => {
+      if (f.overrides && filteredIds.has(f.overrides)) {
+        (overrideChildren[f.overrides] = overrideChildren[f.overrides] || []).push(f);
+      }
+    });
+    const topLevel = filtered.filter(f => !(f.overrides && filteredIds.has(f.overrides)));
+
+    el.resultCount.textContent = `พบ ${filtered.length} รายการ`;
+
+    if (topLevel.length === 0) {
+      el.content.innerHTML = '<div class="empty-state">ไม่พบ shortcut ที่ตรงกับตัวกรอง ลองปรับ filter หรือกด "ล้างตัวกรอง" ดูนะ</div>';
+      return;
+    }
+
+    const groups = {};
+    topLevel.forEach(item => { (groups[item.category] = groups[item.category] || []).push(item); });
+
+    let html = '';
+    CATEGORY_ORDER.forEach(catKey => {
+      if (!groups[catKey]) return;
+      const info = CATEGORY_INFO[catKey];
+      html += `<section class="category-section"><h2 class="category-title">${info.icon ? (ICONS[info.icon] || '') : ''} ${escapeHtml(info.label)}</h2>`;
+      groups[catKey].forEach(item => {
+        html += renderCard(item, false);
+        (overrideChildren[item.id] || []).forEach(child => { html += renderCard(child, true); });
+      });
+      html += `</section>`;
+    });
+    el.content.innerHTML = html;
+  }
+
+  /* ---------------- Filter bar wiring ---------------- */
+  el.appTabs.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-app]');
+    if (!btn) return;
+    state.app = btn.dataset.app;
+    [...el.appTabs.children].forEach(b => b.classList.toggle('active', b === btn));
+    renderContent();
+  });
+
+  el.tierChips.addEventListener('click', e => {
+    const btn = e.target.closest('button[data-tier]');
+    if (!btn) return;
+    const t = btn.dataset.tier;
+    state.tiers.has(t) ? state.tiers.delete(t) : state.tiers.add(t);
+    btn.classList.toggle('active');
+    renderContent();
+  });
+
+  el.customToggle.addEventListener('change', () => {
+    state.customOnly = el.customToggle.checked;
+    renderContent();
+  });
+
+  el.resetBtn.addEventListener('click', () => {
+    state.app = 'all'; state.category = 'all'; state.customOnly = false;
+    state.tiers = new Set(['beginner', 'intermediate', 'pro', 'secret']);
+    el.customToggle.checked = false;
+    [...el.appTabs.children].forEach(b => b.classList.toggle('active', b.dataset.app === 'all'));
+    [...el.tierChips.children].forEach(b => b.classList.add('active'));
+    renderTree();
+    renderContent();
+  });
+
+  el.sidebarToggleBtn.addEventListener('click', () => el.sidebar.classList.toggle('open'));
+
+  /* ---------------- Command palette ---------------- */
+  let cpIds = [];
+  let cpIndex = -1;
+
+  function openPalette() {
+    el.paletteOverlay.classList.add('open');
+    el.paletteInput.value = '';
+    renderPaletteResults('');
+    el.paletteInput.focus();
+  }
+  function closePalette() { el.paletteOverlay.classList.remove('open'); }
+
+  function renderPaletteResults(q) {
+    const query = q.trim().toLowerCase();
+    let results = SHORTCUTS;
+    if (query) {
+      results = SHORTCUTS.filter(item => {
+        const hay = [item.action, item.note, item.winKey, item.macKey, ...(item.tags || [])].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(query);
+      });
+    }
+    results = results.slice(0, 30);
+    cpIds = results.map(r => r.id);
+    cpIndex = results.length ? 0 : -1;
+    el.paletteResults.innerHTML = results.length
+      ? results.map((r, i) => `<div class="cp-result-item ${i === 0 ? 'active' : ''}" data-index="${i}" data-id="${r.id}"><span>${escapeHtml(r.action)}</span><span class="cp-result-key">${escapeHtml(r.winKey)}</span></div>`).join('')
+      : '<div class="cp-empty">ไม่พบผลลัพธ์</div>';
+  }
+
+  function updatePaletteActive() {
+    [...el.paletteResults.children].forEach((row, i) => row.classList.toggle('active', i === cpIndex));
+    const activeEl = el.paletteResults.children[cpIndex];
+    if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  function jumpToEntry(id) {
+    closePalette();
+    state.category = 'all';
+    state.app = 'all';
+    state.customOnly = false;
+    state.tiers = new Set(['beginner', 'intermediate', 'pro', 'secret']);
+    el.customToggle.checked = false;
+    [...el.appTabs.children].forEach(b => b.classList.toggle('active', b.dataset.app === 'all'));
+    [...el.tierChips.children].forEach(b => b.classList.add('active'));
+    renderTree();
+    renderContent();
+    requestAnimationFrame(() => {
+      const target = document.querySelector(`[data-id="${CSS.escape(id)}"]`);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('flash');
+        setTimeout(() => target.classList.remove('flash'), 1500);
+      }
+    });
+  }
+
+  el.searchBtn.addEventListener('click', openPalette);
+  el.paletteOverlay.addEventListener('click', e => { if (e.target === el.paletteOverlay) closePalette(); });
+  el.paletteInput.addEventListener('input', () => renderPaletteResults(el.paletteInput.value));
+  el.paletteResults.addEventListener('click', e => {
+    const row = e.target.closest('.cp-result-item');
+    if (row) jumpToEntry(row.dataset.id);
+  });
+
+  document.addEventListener('keydown', e => {
+    const isCtrlK = (e.ctrlKey || e.metaKey) && !e.shiftKey && e.code === 'KeyK';
+    const isCtrlShiftP = (e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyP';
+    if (isCtrlK || isCtrlShiftP) { e.preventDefault(); openPalette(); return; }
+
+    if (el.paletteOverlay.classList.contains('open')) {
+      if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); if (cpIds.length) { cpIndex = (cpIndex + 1) % cpIds.length; updatePaletteActive(); } }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (cpIds.length) { cpIndex = (cpIndex - 1 + cpIds.length) % cpIds.length; updatePaletteActive(); } }
+      else if (e.key === 'Enter') { e.preventDefault(); if (cpIndex >= 0 && cpIds[cpIndex]) jumpToEntry(cpIds[cpIndex]); }
+      return;
+    }
+
+    if (e.code === 'Slash' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); openPalette(); }
+  });
+
+  /* ---------------- Init ---------------- */
+  initTheme();
+  renderTree();
+  renderContent();
+})();
+</script>
+</body>
+</html>
